@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🚀 Tutorial IoT ESP8266 dengan Firebase Realtime Database</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="bg-animation"></div>
+
+  <header>
+    <h1><span class="neon">Tutorial IoT ESP8266 dengan Firebase Realtime Database</span></h1>
+    <p>Kendalikan LED melalui Internet secara Real-time</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>⚙️ 1. Alat & Bahan</h2>
+      <ul>
+        <li>NodeMCU ESP8266</li>
+        <li>LED x2</li>
+        <li>Breadboard</li>
+        <li>Resistor 220Ω</li>
+        <li>Akun Firebase</li>
+        <li>Kabel USB Micro</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>🌐 2. Setup Firebase</h2>
+      <p>
+        Buat project di <a href="https://firebase.google.com">Firebase Console</a>, aktifkan Realtime Database, lalu catat:
+      </p>
+      <ul>
+        <li><code>Database URL</code></li>
+        <li><code>API Key</code></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>💡 3. Wiring LED</h2>
+      <ul>
+        <li>LED1 → D1 (GPIO5) + Resistor 220Ω → GND</li>
+        <li>LED2 → D2 (GPIO4) + Resistor 220Ω → GND</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>📊 4. Struktur Firebase</h2>
+      <pre><code>{
+  "led1": true,
+  "led2": false
+}</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>💻 5. Kode ESP8266</h2>
+      <pre><code>#include &lt;ESP8266WiFi.h&gt;
+#include &lt;FirebaseESP8266.h&gt;
+
+#define LED1 D1
+#define LED2 D2
+
+const char* ssid = "WIFI_SSID";
+const char* password = "WIFI_PASS";
+#define FIREBASE_HOST "project.firebaseio.com"
+#define FIREBASE_AUTH "YOUR_API_KEY"
+
+FirebaseData data;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED1, OUTPUT);
+  pinMode(LED2, OUTPUT);
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) delay(500);
+  Firebase.begin(FIREBASE_HOST, FIREBASE_AUTH);
+}
+
+void loop() {
+  if (Firebase.getBool(data, "/led1")) {
+    digitalWrite(LED1, data.boolData());
+  }
+  if (Firebase.getBool(data, "/led2")) {
+    digitalWrite(LED2, data.boolData());
+  }
+  delay(500);
+}</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>🛠️ 6. Langkah di Arduino IDE</h2>
+      <ol>
+        <li>Buka <a href="https://www.arduino.cc/en/software">Arduino IDE</a> di komputer Anda.</li>
+        <li>Masuk ke <b>File → Preferences</b>, lalu pada kolom <b>Additional Board Manager URLs</b> masukkan:
+          <br><code>http://arduino.esp8266.com/stable/package_esp8266com_index.json</code>
+        </li>
+        <li>Buka <b>Tools → Board → Boards Manager</b>, cari <b>ESP8266</b>, lalu klik <b>Install</b>.</li>
+        <li>Pilih board: <b>NodeMCU 1.0 (ESP-12E Module)</b>.</li>
+        <li>Pasang library Firebase:
+          <ul>
+            <li>Buka <b>Sketch → Include Library → Manage Libraries</b>.</li>
+            <li>Cari <b>FirebaseESP8266</b> dan klik <b>Install</b>.</li>
+          </ul>
+        </li>
+        <li>Hubungkan NodeMCU ke komputer dengan kabel USB.</li>
+        <li>Pilih port di <b>Tools → Port</b> yang sesuai dengan NodeMCU.</li>
+        <li>Tempel kode di atas, ubah <code>WIFI_SSID</code>, <code>WIFI_PASS</code>, dan <code>YOUR_API_KEY</code> sesuai konfigurasi Anda.</li>
+        <li>Klik tombol <b>Upload</b> (ikon panah kanan).</li>
+        <li>Buka <b>Serial Monitor</b> untuk melihat status koneksi.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>🚦 7. Langkah Uji Coba</h2>
+      <ol>
+        <li>Pastikan ESP8266 sudah terhubung ke WiFi dan Firebase (lihat di Serial Monitor, harus ada pesan <i>Connected</i>).</li>
+        <li>Buka <b>Firebase Console → Realtime Database</b> project Anda.</li>
+        <li>Ubah nilai <code>led1</code> menjadi <b>true</b> → LED1 akan menyala.</li>
+        <li>Ubah nilai <code>led1</code> menjadi <b>false</b> → LED1 akan mati.</li>
+        <li>Ubah nilai <code>led2</code> menjadi <b>true</b> → LED2 akan menyala.</li>
+        <li>Ubah nilai <code>led2</code> menjadi <b>false</b> → LED2 akan mati.</li>
+        <li>Jika LED merespons sesuai perubahan data di Firebase, berarti proyek berhasil.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>🔗 Referensi</h2>
+      <ul>
+        <li><a href="https://firebase.google.com">Firebase Docs</a></li>
+        <li><a href="https://randomnerdtutorials.com">Random Nerd Tutorials</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>💥 Dibuat dengan semangat CyberTech — 2025</p>
+  </footer>
+</body>
+</html>
